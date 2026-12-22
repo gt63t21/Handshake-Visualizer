@@ -1,0 +1,15 @@
+__pycache__/
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+
+# Captures and reports hold real addresses and traffic. Keep them out of git.
+*.pcap
+*.pcapng
+*.cap
+*.pcap.gz
+report.html
+*-report.html
+!samples/demo.pcap

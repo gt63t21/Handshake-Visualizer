@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "handshake-visualizer"
+version = "0.1.0"
+description = "Draws TCP handshakes, resets, and retransmissions from a pcap, one ladder diagram per connection."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["scapy>=2.5,<3"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+handshake-viz = "handshake_visualizer.cli:main"
+
+[tool.setuptools]
+packages = ["handshake_visualizer"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

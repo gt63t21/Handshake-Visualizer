@@ -1,5 +1,7 @@
 # Handshake visualizer
 
+[![CI](https://github.com/gt63t21/Handshake-Visualizer/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/gt63t21/Handshake-Visualizer/actions/workflows/ci.yml)
+
 Draws the TCP handshakes, resets, and retransmissions in a packet capture, one diagram per connection.
 
 ![The tool running on the demo capture](docs/demo.gif)
@@ -81,6 +83,8 @@ python -m pip install -e ".[dev]"
 ```bash
 python -m pytest
 ```
+
+GitHub Actions runs the tests on Windows and Linux for every push. The tool has not been tested on macOS.
 
 `samples/demo.pcap` is invented traffic between reserved example addresses, built by `scripts/make_sample.py`.
 

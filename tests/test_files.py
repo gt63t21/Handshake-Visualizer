@@ -28,6 +28,13 @@ def test_demo_capture():
     ]
 
 
+# Fixed addresses: without them Scapy looks up a network interface, which fails
+# on Windows machines that have no capture driver.
+ETHER = Ether(src="02:00:00:00:00:01", dst="02:00:00:00:00:02")
+IPV4 = IP(src="192.0.2.10", dst="198.51.100.20")
+IPV6 = IPv6(src="2001:db8::10", dst="2001:db8::20")
+
+
 def _lengths(tmp_path, *packets, cut=None):
     path = tmp_path / "t.pcap"
     raw = [Ether(bytes(p)) for p in packets]
@@ -38,17 +45,17 @@ def _lengths(tmp_path, *packets, cut=None):
 
 
 def test_payload_length_comes_from_headers(tmp_path):
-    ether, tcp = Ether(), TCP(sport=1, dport=2, flags="A")
-    padded = Ether(bytes(ether / IP() / tcp) + b"\0" * 6)
-    long = ether / IP() / tcp / Raw(b"x" * 500)
+    tcp = TCP(sport=1, dport=2, flags="A")
+    padded = Ether(bytes(ETHER / IPV4 / tcp) + b"\0" * 6)
+    long = ETHER / IPV4 / tcp / Raw(b"x" * 500)
     assert _lengths(tmp_path, padded) == [0]
     assert _lengths(tmp_path, long, cut=60) == [500]
-    assert _lengths(tmp_path, ether / IPv6() / IPv6ExtHdrDestOpt() / tcp / Raw(b"abc")) == [3]
+    assert _lengths(tmp_path, ETHER / IPV6 / IPv6ExtHdrDestOpt() / tcp / Raw(b"abc")) == [3]
 
 
 def test_other_protocols_are_ignored(tmp_path):
-    quoted = Ether() / IP() / ICMP(type=3, code=1) / IP() / TCP()
-    assert _lengths(tmp_path, quoted, Ether() / IP() / UDP()) == []
+    quoted = ETHER / IPV4 / ICMP(type=3, code=1) / IPV4 / TCP()
+    assert _lengths(tmp_path, quoted, ETHER / IPV4 / UDP()) == []
 
 
 @pytest.mark.parametrize("content", [b"", b"not a capture", b"\xd4\xc3\xb2\xa1"])
